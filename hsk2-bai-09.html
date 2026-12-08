@@ -128,7 +128,7 @@ const PAGES=[
  {cn:'口语与写作',vi:'Luyện nói và viết'}
 ];
 const STORAGE='HSK2_BAI_9_60_V3_MP3';
-const CENTER_AI_ENDPOINT = ''; // vi du: 'https://ten-mien-cua-trung-tam.vn/api/hsk2-ai'
+const CENTER_AI_ENDPOINT = 'https://hsk5-gemini-feedback.yenbedangyeu.workers.dev/api/hsk2-feedback'; // vi du: 'https://ten-mien-cua-trung-tam.vn/api/hsk2-ai'
 function hasCenterAI(){return /^https:\/\//i.test(CENTER_AI_ENDPOINT)||CENTER_AI_ENDPOINT.startsWith('/api/')}
 async function centerAI(data){if(!hasCenterAI())throw Error('Chưa thể kết nối tính năng nhận xét.');const rsp=await fetch(CENTER_AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const ret=await rsp.json().catch(()=>null);if(!rsp.ok)throw Error(ret?.error||('Máy chủ AI trả về lỗi '+rsp.status));if(!ret||typeof ret!=='object')throw Error('Máy chủ AI trả về dữ liệu không hợp lệ');return ret;}
 const H=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
