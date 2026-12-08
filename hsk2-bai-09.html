@@ -208,7 +208,7 @@ function objective(q){const a=S.answers[q.id];let ok=false,filled=false;if(q.typ
 function writingRule(q){const filled=!!String(S.answers[q.id]||'').trim();return {score:0,mode:filled?'pending':'blank',feedback:filled?'Bài viết đang chờ AI chấm; chưa có điểm cuối.':'Bỏ trống khi nộp: 0/1 điểm.',rewrite:filled?'':''};}
 function gradeGroup(sec){const arr=G(sec);arr.forEach(q=>S.grades[q.id]=q.type==='open'?(S.grades[q.id]?.mode==='ai'?S.grades[q.id]:writingRule(q)):objective(q));save();arr.forEach(q=>replaceQ(q.id));
  const score=arr.reduce((a,q)=>a+(S.grades[q.id]?.score||0),0),el=document.getElementById('score-'+sec);
- if(el)el.textContent=`${Math.round(score*100)/100}/${arr.length}`;
+ if(el)el.textContent=`${Math.round(score*100)/100}/${arr.length}`;renderReport();renderMistakes();
  if(sec.startsWith('L')){let transcript=document.getElementById('transcript-'+sec);if(transcript)transcript.hidden=false;}
 }
 function redoGroup(sec){if(!confirm('Làm lại phần này?'))return;for(const q of G(sec)){delete S.answers[q.id];delete S.grades[q.id];if(q.type==='mc')delete S.order[q.id];if(q.type==='order')S.tokenOrders[q.id]=shuffle(q.tokens.map((_,i)=>i));}
@@ -331,7 +331,7 @@ function mergeAI(results,items,submitted){
  }
  return done;
 }
-async function gradeWrittenGroup(sec){let qs=G(sec).filter(q=>q.type==='open'&&String(S.answers[q.id]||'').trim()&&S.grades[q.id]?.mode!=='ai');if(!qs.length){alert('Chưa có câu mới cần AI chấm trong vòng này.');return;}if(!hasCenterAI()){alert('Hiện chưa thể chấm tự luận bằng AI. Bạn có thể thử lại sau.');return}if(busy)return;busy=true;try{const submitted=Object.fromEntries(qs.map(q=>[q.id,String(S.answers[q.id]||'').trim()]));const results=await callAI(qs);const done=mergeAI(results,qs,submitted);save();qs.forEach(q=>replaceQ(q.id));alert('AI 小语 đã chấm '+done+'/'+qs.length+' câu.')}catch(e){alert('Chưa chấm AI được: '+e.message)}finally{busy=false}}
+async function gradeWrittenGroup(sec){let qs=G(sec).filter(q=>q.type==='open'&&String(S.answers[q.id]||'').trim()&&S.grades[q.id]?.mode!=='ai');if(!qs.length){alert('Chưa có câu mới cần AI chấm trong vòng này.');return;}if(!hasCenterAI()){alert('Hiện chưa thể chấm tự luận bằng AI. Bạn có thể thử lại sau.');return}if(busy)return;busy=true;try{const submitted=Object.fromEntries(qs.map(q=>[q.id,String(S.answers[q.id]||'').trim()]));const results=await callAI(qs);const done=mergeAI(results,qs,submitted);save();qs.forEach(q=>replaceQ(q.id));const sp=document.getElementById('score-'+sec);if(sp)sp.textContent=G(sec).every(q=>S.grades[q.id])?G(sec).reduce((n,q)=>n+(S.grades[q.id]?.score||0),0).toFixed(1)+'/'+G(sec).length:'';renderReport();renderMistakes();alert('AI 小语 đã chấm '+done+'/'+qs.length+' câu.')}catch(e){alert('Chưa chấm AI được: '+e.message)}finally{busy=false}}
 async function gradeAll(){if(busy)return;busy=true;let btn=document.getElementById('globalGrade'),status=document.getElementById('gradeStatus');if(btn)btn.disabled=true;if(status)status.textContent=`Đang chấm ${DB.questions.filter(q=>q.type!=='open').length} câu khách quan…`;
  for(const q of DB.questions){S.grades[q.id]=q.type==='open'?(S.grades[q.id]?.mode==='ai'?S.grades[q.id]:writingRule(q)):objective(q)}
  let need=DB.questions.filter(q=>q.type==='open'&&String(S.answers[q.id]||'').trim()&&S.grades[q.id]?.mode!=='ai');let msg='Đã chấm 44 câu khách quan. Câu viết có nội dung còn chờ AI; câu bỏ trống tính 0 điểm.';
