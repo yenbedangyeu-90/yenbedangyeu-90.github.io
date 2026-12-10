@@ -185,7 +185,7 @@ function questionHTML(q){
  if(q.photo)body+=photo(q.photo);
  if(q.type==='mc'){
   const opts=S.order[q.id]||q.opts.map((_,i)=>i);
-  body+=`<div class="choices">${opts.map((original,i)=>`<button type="button" aria-pressed="${a===original?'true':'false'}" class="choice ${a===original?'chosen':''} ${graded&&original===q.answer?'correct':''} ${graded&&a===original&&original!==q.answer?'incorrect':''}" onclick="choose('${q.id}',${original})">${'ABCDEF'[i]}. ${H(q.opts[original])}</button>`).join('')}</div>`;
+  body+=`<div class="choices">${opts.map((original,i)=>`<button type="button" aria-pressed="${a===original?'true':'false'}" class="choice ${a===original?'chosen':''} ${graded&&g.mode!=='blank'&&original===q.answer?'correct':''} ${graded&&a===original&&original!==q.answer?'incorrect':''}" onclick="choose('${q.id}',${original})">${'ABCDEF'[i]}. ${H(q.opts[original])}</button>`).join('')}</div>`;
  } else if(q.type==='fill'){
   body+=`<input class="hanzi-input" aria-label="Điền câu ${promptN(q)}" lang="zh-CN" value="${H(a??'')}" oninput="writeAnswer('${q.id}',this.value)" placeholder="请输入……">`;
  } else if(q.type==='order'){
@@ -194,7 +194,7 @@ function questionHTML(q){
  } else {
   body+=`<textarea class="compose writing-input" aria-label="Viết câu ${promptN(q)}" id="answer-${q.id}" lang="zh-CN" placeholder="请用中文回答……" oninput="writeAnswer('${q.id}',this.value)">${H(a??'')}</textarea>`;
  }
- let fb=graded?`<div class="fb ${g.score>=.99?'good':'bad'}"><strong>${g.score>=.99?'✓ 正确':q.type==='open'?'✦ 已评价':'✕ 再想一想'}</strong>${H(g.feedback||q.ex||'')}${q.type==='open'&&g.rewrite?`<div lang="zh-CN">${H(g.rewrite)}</div>`:''}</div>`:'';
+ let fb=graded?`<div class="fb ${g.score>=.99?'good':'bad'}"><strong>${g.mode==='blank'?'— 未作答':g.score>=.99?'✓ 正确':q.type==='open'?'✦ 已评价':'✕ 再想一想'}</strong>${H(g.feedback||q.ex||'')}${q.type==='open'&&g.rewrite?`<div lang="zh-CN">${H(g.rewrite)}</div>`:''}</div>`:'';
  return `<div class="q" id="q-${q.id}"><div class="qtitle"><span class="qindex">${promptN(q)}</span><strong lang="zh-CN">${H(q.stem)}</strong></div>${body}${fb}</div>`;
 }
 function replaceQ(id){const el=document.getElementById('q-'+id);if(el?.classList.contains('picwriting')){el.querySelector('.fb')?.remove();const g=S.grades[id];if(g){const box=document.createElement('div');box.className='fb '+(g.mode==='ai'?'good':'bad');box.textContent=g.feedback||'';el.appendChild(box)}navRender();return;}if(el){el.outerHTML=questionHTML(Q[id]);}navRender();}
@@ -206,7 +206,7 @@ function clearOrder(id){S.answers[id]=[];delete S.grades[id];save();replaceQ(id)
 function objective(q){const a=S.answers[q.id];let ok=false;if(q.type==='mc')ok=Number.isInteger(a)&&a===q.answer;
  else if(q.type==='fill')ok=norm(a)===norm(q.answer);
  else if(q.type==='order')ok=Array.isArray(a)&&a.length===q.answer.length&&a.every((pos,i)=>q.tokens[pos]===q.answer[i]);
- return {score:ok?1:0,mode:'automatic',feedback:q.ex||'',rewrite:''};}
+ const filled=q.type==='mc'?Number.isInteger(a):q.type==='fill'?!!String(a??'').trim():(Array.isArray(a)&&a.length===q.answer.length);if(!filled)return{score:0,mode:'blank',feedback:'Chưa làm câu này. Hãy làm bài rồi kiểm tra lại nhé.',rewrite:''};return {score:ok?1:0,mode:'automatic',feedback:q.ex||'',rewrite:''};}
 function writingRule(q){return {score:0,mode:'pending',feedback:String(S.answers[q.id]||'').trim()?'Bài viết đang chờ nhận xét.':'Chưa có câu trả lời.',rewrite:q.model||''};}
 function gradeGroup(sec){const arr=G(sec);arr.forEach(q=>S.grades[q.id]=q.type==='open'?(S.grades[q.id]?.mode==='ai'?S.grades[q.id]:writingRule(q)):objective(q));save();arr.forEach(q=>replaceQ(q.id));
  const score=arr.reduce((a,q)=>a+(S.grades[q.id]?.score||0),0),el=document.getElementById('score-'+sec);

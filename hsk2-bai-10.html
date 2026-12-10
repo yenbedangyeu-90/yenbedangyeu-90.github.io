@@ -186,7 +186,7 @@ function questionHTML(q){
  if(q.photo)body+=photo(q.photo);
  if(q.type==='mc'){
   const opts=S.order[q.id]||q.opts.map((_,i)=>i);
-  body+=`<div class="choices">${opts.map((original,i)=>`<button type="button" aria-pressed="${a===original?'true':'false'}" class="choice ${a===original?'chosen':''} ${graded&&original===q.answer?'correct':''} ${graded&&a===original&&original!==q.answer?'incorrect':''}" onclick="choose('${q.id}',${original})">${'ABCDEF'[i]}. ${H(q.opts[original])}</button>`).join('')}</div>`;
+  body+=`<div class="choices">${opts.map((original,i)=>`<button type="button" aria-pressed="${a===original?'true':'false'}" class="choice ${a===original?'chosen':''} ${graded&&g.mode!=='blank'&&original===q.answer?'correct':''} ${graded&&a===original&&original!==q.answer?'incorrect':''}" onclick="choose('${q.id}',${original})">${'ABCDEF'[i]}. ${H(q.opts[original])}</button>`).join('')}</div>`;
  } else if(q.type==='fill'){
   body+=`<input class="hanzi-input" aria-label="Điền câu ${promptN(q)}" lang="zh-CN" value="${H(a??'')}" oninput="writeAnswer('${q.id}',this.value)" placeholder="请输入……">`;
  } else if(q.type==='order'){
