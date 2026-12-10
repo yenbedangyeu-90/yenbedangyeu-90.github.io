@@ -76,10 +76,10 @@ function resetAllExercises(){resetQuiz('listen','listen-feedback');resetQuiz('li
 .plays{font-size:12px;color:#888}
 .pic-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pic-opt{padding:6px;border:2px solid #e5e0d8;border-radius:12px;background:#fff;cursor:pointer;text-align:left}
-.pic-opt img{width:100%;height:150px;object-fit:cover;border-radius:8px;display:block}
+.pic-opt img{width:100%;height:150px;object-fit:contain;background:#f7f3ec;border-radius:8px;display:block}
 .pic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px}
 .pic-cell{position:relative}
-.pic-cell img{width:100%;height:140px;object-fit:cover;border-radius:10px;display:block}
+.pic-cell img{width:100%;height:150px;object-fit:contain;background:#f7f3ec;border-radius:10px;display:block}
 .opt-letter{position:absolute;top:6px;left:6px;background:#b3392e;color:#fff;font-weight:800;border-radius:8px;padding:2px 8px;z-index:2}
 .pic-opt .opt-letter{position:static;display:inline-block;margin-bottom:4px}
 .letter-opts,.text-opts{display:flex;gap:8px;flex-wrap:wrap}
@@ -154,7 +154,7 @@ function submitExam(auto){if(submitted)return;submitted=true;if(timer)clearInter
 function confirmSubmit(){const left=60-answeredCount();const b=document.getElementById('submit-btn');
  if(b.dataset.armed){submitExam(false);return}
  b.dataset.armed='1';b.textContent=left>0?('Còn '+left+' câu chưa làm — bấm lại để nộp bài'):'Bấm lại để nộp bài';
- setTimeout(()=>{delete b.dataset.armed;b.textContent='Nộp bài'},4000)}
+ setTimeout(()=>{delete b.dataset.armed;b.textContent='Nộp bài'},8000)}
 function build(){const root=document.getElementById('exam-body');let h='';
  h+='<h2 class="section-title"><span>一、听力</span> · PHẦN NGHE (25 câu · khoảng 17 phút)</h2>';
  h+='<section class="card"><div class="card-head"><div><h3>Phần 1 · Nghe câu, chọn tranh đúng</h3><p class="sub">Mỗi câu nghe tối đa 2 lượt, chọn 1 trong 3 tranh.</p></div><span class="level">Câu 1–5</span></div>';
