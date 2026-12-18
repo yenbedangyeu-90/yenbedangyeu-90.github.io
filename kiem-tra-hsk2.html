@@ -88,7 +88,7 @@ const LS='HSK2_KIEMTRA';
 let answers={},plays={},submitted=false,started=false,timerId=null,remain=60*60;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 function picImg(key){const p=DB.photos[key];return '<img src="'+p.uri+'" alt="'+p.alt+'">'}
-function audioBtn(id){return '<audio class="au locked" id="au-'+id+'" controls preload="none" src="assets/hsk2/kiemtra/'+id+'.mp3" onplay="onPlay(\''+id+'\')"></audio><span class="playnote" id="plays-'+id+'">bấm Bắt đầu làm bài để mở file nghe</span>'}
+function audioBtn(id){return '<audio class="au locked" id="au-'+id+'" controls preload="none" src="https://yenbedangyeu-90.github.io/assets/hsk2/kiemtra/'+id+'.mp3" onplay="onPlay(\''+id+'\')"></audio><span class="playnote" id="plays-'+id+'">bấm Bắt đầu làm bài để mở file nghe</span>'}
 function onPlay(id){const a=document.getElementById('au-'+id);
  if(submitted||!started||(plays[id]||0)>=2){a.pause();return}
  plays[id]=(plays[id]||0)+1;
