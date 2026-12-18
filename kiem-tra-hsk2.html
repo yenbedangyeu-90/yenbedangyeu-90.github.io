@@ -167,7 +167,7 @@ function submitExam(auto){if(submitted)return;submitted=true;if(timerId)clearInt
  sendResult(g);save();
  window.scrollTo({top:0,behavior:'smooth'})}
 const RESULTS_ENDPOINT='https://script.google.com/macros/s/AKfycbwIjbC6AI0GCaR05j8cVluGvTejtB64nnYvDnSH7SB2sPpF4xs7-4m0dgW1IeJp0p7C6Q/exec';
-const EXAM_LABEL=null;
+const EXAM_LABEL="Đề thi thử số 1";
 function answersText(){const parts=[];
  for(let n=1;n<=60;n++){const a=answers[n];let t='(trống)';
   if(a!==undefined&&a!=='')t=(typeof a==='number')?LETTERS[a]:String(a);
