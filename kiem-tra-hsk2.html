@@ -54,7 +54,7 @@ main{max-width:920px;margin:22px auto 60px;padding:0 14px}
 .write-in{font-size:20px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;width:170px;margin-left:34px;font-family:inherit}
 .play{background:var(--green2);color:#fff;font-weight:600;padding:7px 16px}
 .play:disabled{background:#9db8ab;cursor:not-allowed}
-.playnote{color:var(--muted);font-size:13px;font-family:system-ui,sans-serif}
+.playnote{color:var(--muted);font-size:13px;font-family:system-ui,sans-serif}.au{height:36px;vertical-align:middle}.au.locked{pointer-events:none;opacity:.45}
 .explain{margin:10px 0 4px 34px;background:var(--mint);border-left:4px solid var(--green3);padding:10px 14px;font-size:16px;line-height:1.7}
 .explain.bad{background:#fde8e8;border-left-color:var(--bad)}
 #result{display:none;background:var(--green);color:#fff;border-radius:12px;padding:24px;margin-top:22px;text-align:center;font-family:system-ui,sans-serif}
@@ -88,11 +88,13 @@ const LS='HSK2_KIEMTRA';
 let answers={},plays={},submitted=false,started=false,timerId=null,remain=60*60;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 function picImg(key){const p=DB.photos[key];return '<img src="'+p.uri+'" alt="'+p.alt+'">'}
-function audioBtn(id){return '<button type="button" class="play" id="play-'+id+'" disabled onclick="playAudio(\''+id+'\')">▶ Nghe</button><span class="playnote" id="plays-'+id+'">bấm Bắt đầu làm bài để mở file nghe</span><audio id="au-'+id+'" preload="none" src="assets/hsk2/kiemtra/'+id+'.mp3"></audio>'}
-function playAudio(id){if(submitted||!started)return;const used=plays[id]||0;if(used>=2)return;
- const a=document.getElementById('au-'+id);a.currentTime=0;a.play();plays[id]=used+1;
+function audioBtn(id){return '<audio class="au locked" id="au-'+id+'" controls preload="none" src="assets/hsk2/kiemtra/'+id+'.mp3" onplay="onPlay(\''+id+'\')"></audio><span class="playnote" id="plays-'+id+'">bấm Bắt đầu làm bài để mở file nghe</span>'}
+function onPlay(id){const a=document.getElementById('au-'+id);
+ if(submitted||!started||(plays[id]||0)>=2){a.pause();return}
+ plays[id]=(plays[id]||0)+1;
  document.getElementById('plays-'+id).textContent='còn '+(2-plays[id])+' lượt';
- if(plays[id]>=2)document.getElementById('play-'+id).disabled=true;save()}
+ if(plays[id]>=2)a.addEventListener('ended',()=>{a.classList.add('locked')},{once:true});
+ save()}
 function pick(n,val){if(submitted)return;answers[n]=val;refresh();save()}
 function setWrite(n,el){if(submitted)return;answers[n]=el.value.trim();refresh();save()}
 function answeredCount(){return Object.keys(answers).filter(k=>answers[k]!==''&&answers[k]!==undefined).length}
@@ -101,7 +103,7 @@ function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60)
 function tick(){remain--;$('#timer').textContent=fmt(Math.max(remain,0));$('#timer').classList.toggle('warn',remain<=300);
  if(remain%5===0)save();if(remain<=0){clearInterval(timerId);submitExam(true)}}
 function startExam(){if(started||submitted)return;started=true;
- $$('.play').forEach(b=>{const id=b.id.replace('play-','');if((plays[id]||0)<2)b.disabled=false;
+ $$('.au').forEach(a=>{const id=a.id.replace('au-','');if((plays[id]||0)<2)a.classList.remove('locked');
   const note=document.getElementById('plays-'+id);if(note&&!(plays[id]))note.textContent='còn 2 lượt'});
  timerId=setInterval(tick,1000);const sb=$('#startBtn');sb.textContent='Đang làm bài…';sb.disabled=true;save()}
 function studentInfo(){return{name:$('#candName').value.trim(),className:$('#candClass').value.trim()}}
@@ -143,7 +145,7 @@ function correctVal(n){let v=null;
  return v}
 function submitExam(auto){if(submitted)return;submitted=true;if(timerId)clearInterval(timerId);
  $$('audio').forEach(a=>{a.pause();a.controls=true});
- $$('.play').forEach(b=>b.disabled=true);
+ $$('.au').forEach(a=>{a.classList.remove('locked')});
  const g=grade();
  $$('.question').forEach(row=>{const n=Number(row.dataset.n);const ok=g.detail[n];
   const ex=row.querySelector('.explain');
