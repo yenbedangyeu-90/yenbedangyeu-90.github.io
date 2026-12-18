@@ -110,6 +110,54 @@ $$('.play').forEach(btn=>btn.onclick=()=>{
  });
  if(!timerId)$('#startBtn').click();else save();
 });
+const AI_LESSON='HSK6-3.0-DE1';
+const AI_ENDPOINT='https://hsk5-gemini-feedback.yenbedangyeu.workers.dev/api/hsk5-feedback';
+let aiResults={};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function gradeOne(n){
+ const ans=$('#write'+n).value.trim();
+ if(!ans)return {n,empty:true};
+ const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),60000);
+ try{
+  const res=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',signal:ctrl.signal,
+   body:JSON.stringify({lessonId:AI_LESSON,questionId:'W'+n,questionType:'writing',studentAnswer:ans})});
+  let data;try{data=await res.json();}catch(e){throw Error('bad_json');}
+  if(!res.ok||data?.error||!data?.feedback)throw Error(data?.message||data?.error||('HTTP '+res.status));
+  return {n,fb:data.feedback};
+ }finally{clearTimeout(timer);}
+}
+function renderWritingAI(){
+ const box=$('#writingAI');if(!box)return;
+ let html='<div style="margin-top:12px;text-align:left;background:rgba(255,255,255,.12);border-radius:10px;padding:14px 18px">';
+ html+='<div style="font-weight:700;text-align:center">写作 Writing — AI chấm (thang 100/bài)</div>';
+ let total=0,done=0;
+ [81,82].forEach(n=>{
+  const r=aiResults[n];
+  if(!r){html+='<p>Câu '+n+': đang chờ chấm…</p>';return;}
+  if(r.empty){html+='<p>Câu '+n+': chưa làm — 0/100.</p>';done++;return;}
+  if(r.error){html+='<p>Câu '+n+': chưa chấm được ('+esc(r.error)+'). Điểm Nghe/Đọc ở trên vẫn giữ nguyên.</p>';return;}
+  const sc=Math.round(Math.max(0,Math.min(10,Number(r.fb.score)||0))*10);total+=sc;done++;
+  html+='<p><b>Câu '+n+': '+sc+' / 100</b></p>';
+  if(r.fb.summary)html+='<p>'+esc(r.fb.summary)+'</p>';
+  if(r.fb.correctedAnswer)html+='<p><b>Gợi ý sửa (đoạn tiêu biểu):</b><br>'+esc(r.fb.correctedAnswer)+'</p>';
+  if(r.fb.advice)html+='<p><b>Lời khuyên:</b> '+esc(r.fb.advice)+'</p>';
+ });
+ if(done===2)html+='<p style="text-align:center;font-weight:700">Tổng điểm Viết: '+total+' / 200</p>';
+ if([81,82].some(n=>aiResults[n]&&aiResults[n].error))html+='<p style="text-align:center"><button type="button" id="retryAI" style="background:#fff;color:#0b3d2e;font-weight:700">Thử chấm lại phần Viết</button></p>';
+ html+='<p style="font-size:13px;opacity:.85;text-align:center">Nhận xét AI mang tính tham khảo, không phải điểm thi chính thức. Bài viết chỉ được gửi tới máy chủ chấm khi bạn nộp bài.</p></div>';
+ box.innerHTML=html;
+ const rb=$('#retryAI');if(rb)rb.onclick=()=>gradeWriting();
+}
+async function gradeWriting(){
+ aiResults={};renderWritingAI();
+ for(const n of [81,82]){
+  try{aiResults[n]=await gradeOne(n);}
+  catch(e){aiResults[n]={n,error:e?.name==='AbortError'?'quá thời gian chờ, mạng hoặc máy chấm đang bận':(e?.message||'lỗi kết nối')};}
+  renderWritingAI();
+  if(n===81)await new Promise(r=>setTimeout(r,1200));
+ }
+}
+
 function submit(auto=false,restoring=false){
  if(submitted&&!restoring)return;submitted=true;clearInterval(timerId);timerId=null;
  $$('input[type=radio],textarea').forEach(i=>i.disabled=true);
@@ -127,7 +175,7 @@ function submit(auto=false,restoring=false){
   if(ex){ex.hidden=false;ex.textContent='Tiêu chí chấm: '+DATA.writing[n].rubric+'\n\nBài mẫu tham khảo:\n'+DATA.writing[n].sample;}});
  const res=$('#result');res.style.display='block';
  res.innerHTML='<div>听力 Listening</div><div class="score">'+l+' / 40</div><div>阅读 Reading: <b>'+r+' / 40</b> · Tổng trắc nghiệm: <b>'+(l+r)+' / 80</b></div><div style="margin-top:8px">Phần Viết đối chiếu tiêu chí chấm và bài mẫu ở câu 81–82.</div>';
- if(!restoring){res.scrollIntoView({behavior:'smooth'});save();}
+ if(!restoring){res.scrollIntoView({behavior:'smooth'});save();gradeWriting();}else{aiResults={81:{n:81,error:'bài đã nộp trước đó, bấm thử chấm lại'},82:{n:82,error:'bài đã nộp trước đó, bấm thử chấm lại'}};renderWritingAI();}
 }
 let submitArmed=false,submitArmTimer=null;
 $('#submitBtn').onclick=e=>{const n=answered();
