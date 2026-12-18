@@ -136,10 +136,10 @@ try{const old=JSON.parse(localStorage.getItem(STORAGE)||'null');if(old&&typeof o
 const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(S))}catch(e){}};
 let current=S.page>=0&&S.page<5?S.page:0;
 let busy=false,audioObjectUrls={
- L1:'assets/hsk2/bai5/nghe-1.mp3',
- L2:'assets/hsk2/bai5/nghe-2.mp3',
- L3:'assets/hsk2/bai5/nghe-3.mp3',
- L4:'assets/hsk2/bai5/nghe-4.mp3'
+ L1:'https://yenbedangyeu-90.github.io/assets/hsk2/bai5/nghe-1.mp3',
+ L2:'https://yenbedangyeu-90.github.io/assets/hsk2/bai5/nghe-2.mp3',
+ L3:'https://yenbedangyeu-90.github.io/assets/hsk2/bai5/nghe-3.mp3',
+ L4:'https://yenbedangyeu-90.github.io/assets/hsk2/bai5/nghe-4.mp3'
 },audioElements={},speech=null;
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function seedOf(str){let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}

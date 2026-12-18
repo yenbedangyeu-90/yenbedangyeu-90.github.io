@@ -138,7 +138,7 @@ let S={answers:{},grades:{},page:-1,order:{},tokenOrders:{},review:{},submittedA
 try{const old=JSON.parse(localStorage.getItem(STORAGE)||'null');if(old&&typeof old==='object')S={...S,...old,answers:old.answers||{},grades:old.grades||{},order:old.order||{},tokenOrders:old.tokenOrders||{},review:old.review||{}}}catch(e){}
 const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(S))}catch(e){}};
 let current=S.page>=0&&S.page<4?S.page:0;
-let busy=false,audioObjectUrls={L1:'h2-b4-nghe-1.mp3',L2:'h2-b4-nghe-2.mp3',L3:'h2-b4-nghe-3.mp3',L4:'h2-b4-nghe-4.mp3'},audioElements={},speech=null;
+let busy=false,audioObjectUrls={L1:'https://yenbedangyeu-90.github.io/h2-b4-nghe-1.mp3',L2:'https://yenbedangyeu-90.github.io/h2-b4-nghe-2.mp3',L3:'https://yenbedangyeu-90.github.io/h2-b4-nghe-3.mp3',L4:'https://yenbedangyeu-90.github.io/h2-b4-nghe-4.mp3'},audioElements={},speech=null;
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function seedOf(str){let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}

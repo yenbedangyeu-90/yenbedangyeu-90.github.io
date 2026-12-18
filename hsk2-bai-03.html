@@ -240,8 +240,8 @@ function attachMP3(id,inp){
 function trackCard(t,i){
  const graded=G('l1').filter(q=>q.track===t.id).every(q=>S.grades[q.id]);
  const n=i+1;
- const mp3=`HSK2_Bai3_Nghe_${n}.mp3`;
- const alt1=`assets/hsk2/bai3/nghe-${n}.mp3`;
+ const mp3=`https://yenbedangyeu-90.github.io/HSK2_Bai3_Nghe_${n}.mp3`;
+ const alt1=`https://yenbedangyeu-90.github.io/assets/hsk2/bai3/nghe-${n}.mp3`;
  const alt2=encodeURI(`h2-b3-nghe ${n}.mp3`);
  const alt3=encodeURI(`h2-b3-nghe ${n}.MP3`);
  return `<article class="card"><h3>${n}. 听力 · ${H(t.title)}</h3>
