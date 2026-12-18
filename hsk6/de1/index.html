@@ -174,7 +174,7 @@ function submit(auto=false,restoring=false){
  [81,82].forEach(n=>{const ex=document.querySelectorAll('.writing .explain')[n-81];
   if(ex){ex.hidden=false;ex.textContent='Tiêu chí chấm: '+DATA.writing[n].rubric+'\n\nBài mẫu tham khảo:\n'+DATA.writing[n].sample;}});
  const res=$('#result');res.style.display='block';
- res.innerHTML='<div>听力 Listening</div><div class="score">'+l+' / 40</div><div>阅读 Reading: <b>'+r+' / 40</b> · Tổng trắc nghiệm: <b>'+(l+r)+' / 80</b></div><div style="margin-top:8px">Phần Viết đối chiếu tiêu chí chấm và bài mẫu ở câu 81–82.</div>';
+ res.innerHTML='<div>听力 Listening</div><div class="score">'+l+' / 40</div><div>阅读 Reading: <b>'+r+' / 40</b> · Tổng trắc nghiệm: <b>'+(l+r)+' / 80</b></div><div style="margin-top:8px">Phần Viết do AI chấm dưới đây, tiêu chí và bài mẫu ở câu 81–82.</div><div id="writingAI"></div>';
  if(!restoring){res.scrollIntoView({behavior:'smooth'});save();gradeWriting();}else{aiResults={81:{n:81,error:'bài đã nộp trước đó, bấm thử chấm lại'},82:{n:82,error:'bài đã nộp trước đó, bấm thử chấm lại'}};renderWritingAI();}
 }
 let submitArmed=false,submitArmTimer=null;
