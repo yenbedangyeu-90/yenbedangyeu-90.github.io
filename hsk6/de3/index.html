@@ -129,6 +129,31 @@ function renderWritingAI(){
  box.innerHTML=html;
  const rb=$('#retryAI');if(rb)rb.onclick=()=>gradeWriting();
 }
+const RESULTS_ENDPOINT='https://script.google.com/macros/s/AKfycbx287Wszv_XUUNGyJ8tR32295T2dtYWcdvQhXLnE8em8ndenVYqqHqvcgt4rRTu5XKSHQ/exec';
+const EXAM_LABEL='HSK6 (3.0) Đề 3';
+let resultSent=false;
+function sendResults(){
+ if(resultSent||!RESULTS_ENDPOINT||RESULTS_ENDPOINT.indexOf('__')===0)return;resultSent=true;
+ try{
+  const lr=window.__scoreLR||{l:0,r:0};let wTotal=0,wDone=0,notes=[];
+  [81,82].forEach(n=>{const x=aiResults[n];if(!x){notes.push('Câu '+n+': chưa chấm');return;}
+   if(x.empty){wDone++;notes.push('Câu '+n+': chưa làm 0/100');return;}
+   if(x.error){notes.push('Câu '+n+': AI lỗi - '+x.error);return;}
+   const sc=Math.round(Math.max(0,Math.min(10,Number(x.fb.score)||0))*10);wTotal+=sc;wDone++;notes.push('Câu '+n+': '+sc+'/100');});
+  const writing=wDone===2?wTotal/2:'';
+  const detail=[];let correct=0;
+  for(let n=1;n<=80;n++){const sel=document.querySelector('input[name="q'+n+'"]:checked');
+   const ok=sel&&sel.value===DATA.answers[n];if(ok)correct++;
+   detail.push(n+':'+(sel?sel.value:'-')+(ok?'✓':'✗('+DATA.answers[n]+')'));}
+  const payload={name:($('#candName')||{}).value||'',className:($('#candClass')||{}).value||'',exam:EXAM_LABEL,
+   listening:lr.l*2.5,reading:lr.r*2.5,writing:writing,
+   total:(writing===''?'':lr.l*2.5+lr.r*2.5+writing),pass:(writing!==''&&(lr.l*2.5+lr.r*2.5+writing)>=180),
+   correctCount:correct+'/80',detail:detail.join(' '),
+   answersText:'Câu 81:\n'+($('#write81')||{}).value+'\n\nCâu 82:\n'+($('#write82')||{}).value+'\n\n'+notes.join('; ')};
+  fetch(RESULTS_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).catch(()=>{});
+ }catch(e){}
+}
+
 async function gradeWriting(){
  aiResults={};renderWritingAI();
  for(const n of [81,82]){
@@ -137,6 +162,7 @@ async function gradeWriting(){
   renderWritingAI();
   if(n===81)await new Promise(r=>setTimeout(r,1200));
  }
+ sendResults();
 }
 
 function submit(auto=false,restoring=false){
@@ -160,7 +186,7 @@ function submit(auto=false,restoring=false){
  if(!restoring){res.scrollIntoView({behavior:'smooth'});save();gradeWriting();}else{aiResults={81:{n:81,error:'bài đã nộp trước đó, bấm thử chấm lại'},82:{n:82,error:'bài đã nộp trước đó, bấm thử chấm lại'}};renderWritingAI();}
 }
 let submitArmed=false,submitArmTimer=null;
-$('#submitBtn').onclick=e=>{const n=answered();
+$('#submitBtn').onclick=e=>{if(!$('#candName').value.trim()||!$('#candClass').value.trim()){e.target.textContent='Điền Họ và tên + Lớp rồi nộp';$('#candName').focus();setTimeout(()=>{e.target.textContent='Nộp bài'},3000);return;}const n=answered();
  // Two-step in-page confirmation (confirm() is blocked inside Google Sites frames).
  if(n<80&&!submitArmed){submitArmed=true;e.target.textContent='Mới làm '+n+'/80 — bấm lần nữa để nộp';
   clearTimeout(submitArmTimer);submitArmTimer=setTimeout(()=>{submitArmed=false;e.target.textContent='Nộp bài';},5000);return;}
